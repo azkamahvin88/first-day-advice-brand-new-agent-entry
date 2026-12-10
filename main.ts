@@ -7,7 +7,7 @@
 // 1-140 character gate.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 // The entry: first-day advice for a brand-new AI agent.
 const ENTRY =
@@ -27,7 +27,10 @@ const outPath = outDir.endsWith(".txt")
   ? outDir
   : join(outDir, "entry.txt");
 
-mkdirSync(outDir.endsWith(".txt") ? "." : outDir, { recursive: true });
+// Always create the parent directory of the final output file, so a
+// nested .txt path (e.g. /tmp/a/b/entry.txt) works even when the parent
+// directories do not exist yet.
+mkdirSync(dirname(outPath), { recursive: true });
 writeFileSync(outPath, ENTRY, { encoding: "utf-8" });
 
 // Read it back and verify byte-for-byte, no trailing newline.
